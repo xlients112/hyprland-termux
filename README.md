@@ -77,6 +77,46 @@ pkg install -y foot alacritty swaybg quickshell wofi firefox
 
 ---
 
+### 4. Starter Launcher Script (`hypstart`)
+The package installs `hypstart` to `$PREFIX/bin/hypstart`. Below is the complete reference script showing how Termux:X11, `virgl_test_server_android`, and Mesa WSI variables are initialized:
+
+```bash
+#!/data/data/com.termux/files/usr/bin/bash
+
+pkill -9 -f "Hyprland|termux-x11|virgl_test_server_android|swaybg|alacritty|foot" 2>/dev/null
+sleep 1
+rm -rf ~/.cache/hyprland/*
+
+export XDG_RUNTIME_DIR="$PREFIX/tmp/h"
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+
+rm -rf "$TMPDIR"/.X11-unix/X0 "$TMPDIR"/.X0-lock "$XDG_RUNTIME_DIR"/wayland-* "$XDG_RUNTIME_DIR"/hypr 2>/dev/null
+
+unset GALLIUM_DRIVER PULSE_SERVER WAYLAND_DISPLAY
+
+export VK_ICD_FILENAMES="$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json"
+export MESA_VK_WSI_PRESENT_MODE=mailbox
+export MESA_VK_WSI_DEBUG=blit
+export MESA_SHADER_CACHE=512MB
+export MESA_SHADER_CACHE_DISABLE=false
+export vblank_mode=0
+
+MESA_NO_ERROR=1 virgl_test_server_android --angle-vulkan &
+sleep 1
+
+am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
+sleep 2
+
+export DISPLAY=:0
+export GALLIUM_DRIVER=virpipe
+
+LOG_FILE="$PREFIX/tmp/hyprland.log"
+termux-x11 :0 -xstartup "start-hyprland > \"$LOG_FILE\" 2>&1"
+```
+
+---
+
 ## Known Limitations
 
 * **Dynamic Screen Rotation / Resize:** Rotating the screen or resizing Termux:X11 in split-screen does not dynamically update output resolution yet (`XCB_CONFIGURE_NOTIFY` is on the roadmap).
