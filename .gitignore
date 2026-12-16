@@ -4,3 +4,6 @@
 *.a
 *.so*
 *.deb
+*.log
+*.swp
+.swp

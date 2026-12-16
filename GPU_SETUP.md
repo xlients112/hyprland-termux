@@ -15,13 +15,13 @@ pkg install -y virglrenderer-android mesa-vulkan-icd-wrapper angle-android
 ```
 
 ### Step 2: Set Up Pipetto-crypto Vulkan Wrapper ICD
-1. Download or build `libvulkan_wrapper.so` from [Pipetto-crypto/android-vulkan-wrapper](https://github.com) (or install the `mesa-vulkan-icd-wrapper` package if using Termux's packaged wrapper).
+1. Download or build `libvulkan_wrapper.so` from [Pipetto-crypto/android-vulkan-wrapper](https://github.com/Pipetto-crypto/android-vulkan-wrapper) (or install the `mesa-vulkan-icd-wrapper` package if using Termux's packaged wrapper).
 2. Place `libvulkan_wrapper.so` in `$PREFIX/lib/` and ensure the ICD manifest exists at `$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json`:
 
 ```bash
-mkdir -p \$PREFIX/share/vulkan/icd.d
+mkdir -p $PREFIX/share/vulkan/icd.d
 
-cat << 'JSON' > \$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json
+cat << 'JSON' > $PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json
 {
     "file_format_version": "1.0.0",
     "ICD": {
@@ -36,15 +36,15 @@ JSON
 Before starting Hyprland, export `VK_ICD_FILENAMES` and start `virgl_test_server_android` with `--angle-vulkan`:
 
 ```bash
-export VK_ICD_FILENAMES="\$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json"
+export VK_ICD_FILENAMES="$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json"
 virgl_test_server_android --angle-vulkan &
 ```
 
 ### Step 4: Hyprland Environment Variables (Mali)
 ```bash
 export DISPLAY=:0
-export XDG_RUNTIME_DIR="\$PREFIX/tmp/h"
-export VK_ICD_FILENAMES="\$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json"
+export XDG_RUNTIME_DIR="$PREFIX/tmp/h"
+export VK_ICD_FILENAMES="$PREFIX/share/vulkan/icd.d/wrapper_icd.aarch64.json"
 export GALLIUM_DRIVER=virpipe
 export MESA_GL_VERSION_OVERRIDE=3.2
 export MESA_GLES_VERSION_OVERRIDE=3.2
@@ -72,8 +72,8 @@ Zink translates OpenGL ES calls directly into Turnip Vulkan commands without a V
 
 ```bash
 export DISPLAY=:0
-export XDG_RUNTIME_DIR="\$PREFIX/tmp/h"
-export VK_ICD_FILENAMES="\$PREFIX/share/vulkan/icd.d/freedreno_icd.aarch64.json"
+export XDG_RUNTIME_DIR="$PREFIX/tmp/h"
+export VK_ICD_FILENAMES="$PREFIX/share/vulkan/icd.d/freedreno_icd.aarch64.json"
 export MESA_LOADER_DRIVER_OVERRIDE=zink
 export TU_DEBUG=noconform
 export MESA_GL_VERSION_OVERRIDE=3.2
@@ -86,11 +86,11 @@ exec start-hyprland
 If Zink exhibits rendering artifacts on your specific Adreno model, route VirPipe through Turnip Vulkan:
 
 ```bash
-export VK_ICD_FILENAMES="\$PREFIX/share/vulkan/icd.d/freedreno_icd.aarch64.json"
+export VK_ICD_FILENAMES="$PREFIX/share/vulkan/icd.d/freedreno_icd.aarch64.json"
 virgl_test_server_android --use-egl-surfaceless --use-gles &
 
 export DISPLAY=:0
-export XDG_RUNTIME_DIR="\$PREFIX/tmp/h"
+export XDG_RUNTIME_DIR="$PREFIX/tmp/h"
 export GALLIUM_DRIVER=virpipe
 export MESA_GL_VERSION_OVERRIDE=3.2
 export MESA_GLES_VERSION_OVERRIDE=3.2

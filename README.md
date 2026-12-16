@@ -33,7 +33,7 @@ By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aqu
 
 ### Option A: One-Line Automated Installer (`install.sh`)
 ```bash
-curl -fsSL https://githubusercontent.com | bash
+curl -fsSL https://githubusercontent.com/xlients112/hyprland-termux/main/install.sh | bash
 ```
 
 ### Option B: Manual `.deb` Installation
@@ -44,12 +44,12 @@ pkg install -y x11-repo tur-repo
 pkg install -y termux-x11-nightly virglrenderer-android mesa-vulkan-icd-wrapper foot swaybg
 
 # 2. Download and install the .deb release
-wget https://github.com
+wget https://github.com/xlients112/hyprland-termux/releases/latest/download/hyprland-termux_0.57.0_aarch64.deb
 pkg install -y ./hyprland-termux_0.57.0_aarch64.deb
 
 # 3. Copy starter Lua configuration
 mkdir -p ~/.config/hypr
-cp \$PREFIX/share/hypr/hyprland.lua ~/.config/hypr/hyprland.lua
+cp $PREFIX/share/hypr/hyprland.lua ~/.config/hypr/hyprland.lua
 ```
 
 ---
@@ -87,6 +87,6 @@ pkg install -y foot alacritty swaybg quickshell wofi firefox
 
 ## Credits & Upstream
 
-* **Hyprland & Aquamarine:** [hyprwm](https://github.com)
-* **Termux & Termux:X11:** [termux](https://github.com)
-* **Mali Vulkan Wrapper:** [Pipetto-crypto](https://github.com)
+* **Hyprland & Aquamarine:** [hyprwm](https://github.com/hyprwm)
+* **Termux & Termux:X11:** [termux](https://github.com/termux)
+* **Mali Vulkan Wrapper:** [Pipetto-crypto](https://github.com/Pipetto-crypto)
