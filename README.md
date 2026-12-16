@@ -11,6 +11,12 @@ By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aqu
 
 ---
 
+## Showcase
+
+![Hyprland Native Termux Showcase](./assets/Screenshot_2026-12-16_19-35-04.jpg)
+
+---
+
 ## Key Features
 
 * **Zero-Copy GPU Presentation:** Renders directly to the Termux:X11 `xcb_window_t` via `EGL_PLATFORM_XCB_EXT` and `eglSwapBuffers()` without CPU readback.
@@ -33,7 +39,7 @@ By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aqu
 
 ### Option A: One-Line Automated Installer (`install.sh`)
 ```bash
-curl -fsSL https://githubusercontent.com/xlients112/hyprland-termux/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/xlients112/hyprland-termux/main/install.sh | bash
 ```
 
 ### Option B: Manual `.deb` Installation
