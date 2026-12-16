@@ -1,0 +1,2 @@
+[20:06:13.644708]  -> wl_display#1.get_registry(new id wl_registry#2)
+[20:06:13.644765]  -> wl_display#1.sync(new id wl_callback#3)
