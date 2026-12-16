@@ -1,0 +1,6 @@
+**/build/
+**/subprojects/
+*.o
+*.a
+*.so*
+*.deb

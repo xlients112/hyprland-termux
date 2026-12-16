@@ -1,0 +1,92 @@
+# Hyprland Native Termux (Bionic + X11 + ANGLE Vulkan)
+
+A **100% native port of Hyprland (`v0.57.0`)** running directly on Android/Termux (Bionic `libc`) **without `proot`, `chroot`, or root access**.
+
+By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aquamarine (`v0.16.0`) with **Mesa VirPipe + ANGLE Vulkan**, Hyprland achieves hardware-accelerated GPU rendering at 60 FPS inside **Termux:X11**.
+
+> **Documentation:**
+> * [GPU_SETUP.md](./GPU_SETUP.md) — Hardware acceleration guide for **Mali** (Pipetto-crypto Vulkan Wrapper + ANGLE VirGL) & **Adreno** (Turnip / Zink / VirGL).
+> * [ARCHITECTURE.md](./ARCHITECTURE.md) — Technical details on Bionic compatibility patches, FBO 0 rendering, and IPC sockets.
+> * [TODOLIST.md](./TODOLIST.md) — Development progress and roadmap.
+
+---
+
+## Key Features
+
+* **Zero-Copy GPU Presentation:** Renders directly to the Termux:X11 `xcb_window_t` via `EGL_PLATFORM_XCB_EXT` and `eglSwapBuffers()` without CPU readback.
+* **Hardware Acceleration:** Supports **Mali GPUs** via Pipetto-crypto Vulkan Wrapper + `virgl_test_server_android --angle-vulkan` and **Adreno GPUs** via Mesa Turnip / Zink.
+* **Lua 5.5 Configuration Runtime:** Powered by `hyprtoolkit-lua` (`~/.config/hypr/hyprland.lua`).
+* **Native Termux:X11 Cursor & Input:** Zero-latency hardware cursor passthrough, anti-stuck key repeat filtering, and mouse/scroll support.
+* **Bionic Native:** Custom `shm_open`/`shm_unlink` emulation, `libinput`/`gbm` stubs, and PID-based `sun_path` IPC socket naming.
+
+---
+
+## Prerequisites
+
+1. **Termux** (F-Droid or GitHub release — avoid the outdated Google Play version).
+2. **Termux:X11** Android companion app installed on your device.
+3. **Android 10+ (`aarch64`)** device with Vulkan 1.1+ support.
+
+---
+
+## Quick Installation
+
+### Option A: One-Line Automated Installer (`install.sh`)
+```bash
+curl -fsSL https://githubusercontent.com | bash
+```
+
+### Option B: Manual `.deb` Installation
+```bash
+# 1. Enable repositories and install X11/GPU base packages
+pkg update && pkg upgrade -y
+pkg install -y x11-repo tur-repo
+pkg install -y termux-x11-nightly virglrenderer-android mesa-vulkan-icd-wrapper foot swaybg
+
+# 2. Download and install the .deb release
+wget https://github.com
+pkg install -y ./hyprland-termux_0.57.0_aarch64.deb
+
+# 3. Copy starter Lua configuration
+mkdir -p ~/.config/hypr
+cp \$PREFIX/share/hypr/hyprland.lua ~/.config/hypr/hyprland.lua
+```
+
+---
+
+## Usage & Starter Apps
+
+### 1. Configure Your GPU Driver First
+Before launching Hyprland, set up your Vulkan ICD driver according to your chipset (**Mali** or **Adreno**) by following **[GPU_SETUP.md](./GPU_SETUP.md)**.
+
+### 2. Launch with `hypstart`
+Run the built-in launcher script, then switch to the **Termux:X11** Android app:
+```bash
+hypstart
+```
+
+### 3. Essential Starter Apps (Wayland Native)
+Because Hyprland is built with `-DNO_XWAYLAND=ON`, install native Wayland applications for daily use:
+```bash
+pkg install -y foot alacritty swaybg quickshell wofi firefox
+```
+* **Terminal:** `foot` or `alacritty` (recommended for low overhead)
+* **Wallpaper:** `swaybg -i ~/Pictures/wallpaper.jpg -m fill`
+* **Status Bar / Widgets:** `quickshell`
+* **App Launcher:** `wofi --show drun`
+
+---
+
+## Known Limitations
+
+* **Dynamic Screen Rotation / Resize:** Rotating the screen or resizing Termux:X11 in split-screen does not dynamically update output resolution yet (`XCB_CONFIGURE_NOTIFY` is on the roadmap).
+* **XWayland Disabled:** Built with `-DNO_XWAYLAND=ON`. Only native Wayland clients (`WAYLAND_DISPLAY`) are rendered.
+* **Android Soft Keyboard:** Some virtual keyboards send non-standard modifier sequences compared to physical keyboards.
+
+---
+
+## Credits & Upstream
+
+* **Hyprland & Aquamarine:** [hyprwm](https://github.com)
+* **Termux & Termux:X11:** [termux](https://github.com)
+* **Mali Vulkan Wrapper:** [Pipetto-crypto](https://github.com)
