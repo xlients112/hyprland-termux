@@ -75,12 +75,12 @@ hypstart
 ### 3. Essential Starter Apps (Wayland & XWayland)
 Both native Wayland clients and X11 clients (via `xorg-xwayland` on `DISPLAY=:1`) are supported:
 ```bash
-pkg install -y xorg-xwayland foot alacritty swaybg quickshell wofi firefox
+pkg install -y xorg-xwayland foot alacritty swaybg quickshell rofi firefox
 ```
 * **Terminal:** `foot` or `alacritty` (recommended for low overhead)
 * **Wallpaper:** `swaybg -i ~/Pictures/wallpaper.jpg -m fill`
 * **Status Bar / Widgets:** `quickshell`
-* **App Launcher:** `wofi --show drun`
+* **App Launcher:** `rofi -show drun` (runs via XWayland)
 
 ---
 
