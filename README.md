@@ -14,7 +14,7 @@ By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aqu
 ## Showcase
 
 ![Hyprland Native Termux Showcase](./assets/Screenshot_2026-12-16_19-35-04.jpg)
-
+`monochrome dark themes rice: using quickshells, alacritty, and hyprland.lua condig`
 ---
 
 ## Key Features
