@@ -124,6 +124,25 @@ termux-x11 :0 -xstartup "start-hyprland > \"$LOG_FILE\" 2>&1"
 
 ---
 
+---
+
+### 5. Running PRoot Distro GUI Apps (`hypr-proot`)
+
+Hyprland itself runs **100% natively in Termux** as the host compositor. If you also want to run desktop Linux apps (e.g., Firefox, VS Code, GIMP) from inside a `proot-distro` container and display their windows directly inside the native Hyprland session, use the **`hypr-proot`** bridge helper (installed automatically by `install.sh` to `$PREFIX/bin/hypr-proot`).
+
+It enters your PRoot shell (or launches a single app directly) while forwarding the host `WAYLAND_DISPLAY`, `DISPLAY`, `XDG_RUNTIME_DIR`, and VirGL/Zink GPU environment variables:
+
+```bash
+# Enter an interactive PRoot shell (defaults to root if user is omitted)
+hypr-proot archlinux satrio
+hypr-proot debian
+
+# Or launch a PRoot GUI app directly into the native Hyprland session
+hypr-proot archlinux satrio firefox
+```
+
+> **Note:** Make sure `mesa` (or `libgl1-mesa-dri`) is installed inside your PRoot distro so client apps can utilize `virpipe` / `zink` hardware acceleration.
+
 ## Credits & Upstream
 
 * **Hyprland & Aquamarine:** [hyprwm](https://github.com/hyprwm)

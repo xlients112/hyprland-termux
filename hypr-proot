@@ -1,0 +1,91 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+# 1. Validasi argumen agar tidak hardcode distro/user tertentu
+if [ -z "$1" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: hypr-proot <distro> [user] [command...]"
+    echo "Example:"
+    echo "  hypr-proot debian            # Login as root"
+    echo "  hypr-proot archlinux satrio  # Login as user 'satrio'"
+    echo "  hypr-proot debian satrio firefox  # Launch app directly"
+    exit 0
+fi
+
+DISTRO="$1"
+TARGET_USER="${2:-root}"
+shift 2 2>/dev/null || shift 1
+
+# 2. Deteksi socket Wayland & X11 aktif
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-$PREFIX/var/run}"
+mkdir -p "$RUNTIME_DIR"
+
+if [ -z "$WAYLAND_DISPLAY" ]; then
+    WAYLAND_SOCKET=$(ls "$RUNTIME_DIR"/wayland-* 2>/dev/null | grep -v '\.lock$' | head -n 1)
+    WAYLAND_DISPLAY=$(basename "$WAYLAND_SOCKET")
+fi
+
+X11_DISPLAY="${DISPLAY:-:0}"
+
+# 3. Deteksi vendor GPU & kesiapan VirGL secara dinamis
+GPU_VENDOR=$(getprop ro.hardware.egl 2>/dev/null)
+[ -z "$GPU_VENDOR" ] && GPU_VENDOR=$(dumpsys SurfaceFlinger 2>/dev/null | grep -m1 "GLES:" | awk '{print $2}')
+
+GPU_ENVS=()
+
+if command -v virgl_test_server_android >/dev/null 2>&1; then
+    if ! pgrep -x "virgl_test_serv" >/dev/null 2>&1; then
+        # Gunakan --angle-gl otomatis jika terdeteksi Mali atau backend ANGLE aktif
+        if echo "$GPU_VENDOR $GALLIUM_DRIVER $MESA_LOADER_DRIVER_OVERRIDE" | grep -qiE "mali|angle"; then
+            virgl_test_server_android --angle-gl >/dev/null 2>&1 &
+        else
+            virgl_test_server_android >/dev/null 2>&1 &
+        fi
+        sleep 1
+    fi
+    chmod 777 "$PREFIX/tmp/.virgl_test" 2>/dev/null
+    GPU_ENVS+=(
+        "GALLIUM_DRIVER=virpipe"
+        "MESA_GL_VERSION_OVERRIDE=4.3COMPAT"
+        "MESA_GLES_VERSION_OVERRIDE=3.2"
+    )
+elif echo "$GPU_VENDOR" | grep -qi "adreno"; then
+    # Fallback ke Zink jika di Adreno tanpa VirGL server
+    GPU_ENVS+=(
+        "GALLIUM_DRIVER=zink"
+        "MESA_LOADER_DRIVER_OVERRIDE=zink"
+    )
+fi
+
+# 4. Buka izin socket agar user non-root di dalam PRoot bisa akses
+chmod 777 "$RUNTIME_DIR" 2>/dev/null
+chmod 777 "$RUNTIME_DIR"/wayland-* 2>/dev/null
+
+if [ "$TARGET_USER" = "root" ]; then
+    USER_HOME="/root"
+else
+    USER_HOME="/home/$TARGET_USER"
+fi
+
+# 5. Jalankan shell interaktif atau perintah aplikasi langsung
+if [ $# -eq 0 ]; then
+    CMD=(bash -l)
+else
+    CMD=("$@")
+fi
+
+exec proot-distro login "$DISTRO" \
+    --user "$TARGET_USER" \
+    --shared-tmp \
+    --bind "$RUNTIME_DIR:$RUNTIME_DIR" \
+    -- env \
+        HOME="$USER_HOME" \
+        USER="$TARGET_USER" \
+        XDG_RUNTIME_DIR="$RUNTIME_DIR" \
+        WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+        DISPLAY="$X11_DISPLAY" \
+        EGL_PLATFORM=wayland \
+        GDK_BACKEND=wayland,x11 \
+        QT_QPA_PLATFORM="wayland;xcb" \
+        MOZ_ENABLE_WAYLAND=1 \
+        ELECTRON_OZONE_PLATFORM_HINT=auto \
+        "${GPU_ENVS[@]}" \
+        "${CMD[@]}"
