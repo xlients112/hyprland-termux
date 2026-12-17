@@ -23,6 +23,7 @@ By combining a custom **Zero-Copy Direct `EGLWindowSurface`** X11 backend in Aqu
 * **Hardware Acceleration:** Supports **Mali GPUs** via Pipetto-crypto Vulkan Wrapper + `virgl_test_server_android --angle-vulkan` and **Adreno GPUs** via Mesa Turnip / Zink.
 * **Lua 5.5 Configuration Runtime:** Powered by `hyprtoolkit-lua` (`~/.config/hypr/hyprland.lua`).
 * **Native Termux:X11 Cursor & Input:** Zero-latency hardware cursor passthrough, anti-stuck key repeat filtering, and mouse/scroll support.
+* **XWayland Support:** Full X11 client compatibility via `xorg-xwayland` (`DISPLAY=:1`).
 * **Bionic Native:** Custom `shm_open`/`shm_unlink` emulation, `libinput`/`gbm` stubs, and PID-based `sun_path` IPC socket naming.
 
 ---
@@ -47,7 +48,7 @@ curl -fsSL https://raw.githubusercontent.com/xlients112/hyprland-termux/main/ins
 # 1. Enable repositories and install X11/GPU base packages
 pkg update && pkg upgrade -y
 pkg install -y x11-repo tur-repo
-pkg install -y termux-x11-nightly virglrenderer-android mesa-vulkan-icd-wrapper foot swaybg
+pkg install -y termux-x11-nightly xorg-xwayland virglrenderer-android mesa-vulkan-icd-wrapper foot swaybg
 
 # 2. Download and install the .deb release
 wget https://github.com/xlients112/hyprland-termux/releases/latest/download/hyprland-termux_0.57.0_aarch64.deb
@@ -71,10 +72,10 @@ Run the built-in launcher script, then switch to the **Termux:X11** Android app:
 hypstart
 ```
 
-### 3. Essential Starter Apps (Wayland Native)
-Because Hyprland is built with `-DNO_XWAYLAND=ON`, install native Wayland applications for daily use:
+### 3. Essential Starter Apps (Wayland & XWayland)
+Both native Wayland clients and X11 clients (via `xorg-xwayland` on `DISPLAY=:1`) are supported:
 ```bash
-pkg install -y foot alacritty swaybg quickshell wofi firefox
+pkg install -y xorg-xwayland foot alacritty swaybg quickshell wofi firefox
 ```
 * **Terminal:** `foot` or `alacritty` (recommended for low overhead)
 * **Wallpaper:** `swaybg -i ~/Pictures/wallpaper.jpg -m fill`
@@ -120,14 +121,6 @@ export GALLIUM_DRIVER=virpipe
 LOG_FILE="$PREFIX/tmp/hyprland.log"
 termux-x11 :0 -xstartup "start-hyprland > \"$LOG_FILE\" 2>&1"
 ```
-
----
-
-## Known Limitations
-
-* **Dynamic Screen Rotation / Resize:** Rotating the screen or resizing Termux:X11 in split-screen does not dynamically update output resolution yet (`XCB_CONFIGURE_NOTIFY` is on the roadmap).
-* **XWayland Disabled:** Built with `-DNO_XWAYLAND=ON`. Only native Wayland clients (`WAYLAND_DISPLAY`) are rendered.
-* **Android Soft Keyboard:** Some virtual keyboards send non-standard modifier sequences compared to physical keyboards.
 
 ---
 
