@@ -146,8 +146,8 @@ hypr-proot archlinux your-user firefox
 [root@localhost ~]$ firefox &
 
 # or verify your gpu acceleration inside proot shell
-[satrio@localhost ~]$ glxinfo -B
-[satrio@localhost ~]$ glmark2
+[root@localhost ~]$ glxinfo -B
+[root@localhost ~]$ glmark2
 ```
 
 > **Note:** Make sure `mesa` (or `libgl1-mesa-dri`) is installed inside your PRoot distro so client apps can utilize `virpipe` / `zink` hardware acceleration.
