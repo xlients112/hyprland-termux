@@ -134,11 +134,11 @@ It enters your PRoot shell (or launches a single app directly) while forwarding 
 
 ```bash
 # Enter an interactive PRoot shell (defaults to root if user is omitted)
-hypr-proot archlinux satrio
+hypr-proot archlinux your-user
 hypr-proot debian
 
 # Or launch a PRoot GUI app directly into the native Hyprland session
-hypr-proot archlinux satrio firefox
+hypr-proot archlinux your-user firefox
 ```
 
 > **Note:** Make sure `mesa` (or `libgl1-mesa-dri`) is installed inside your PRoot distro so client apps can utilize `virpipe` / `zink` hardware acceleration.
