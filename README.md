@@ -140,6 +140,15 @@ hypr-proot debian
 # Or launch a PRoot GUI app directly into the native Hyprland session
 hypr-proot archlinux your-user firefox
 ```
+```bash
+# inside proot-distro shell terminal
+# just typed the binary to running application and window is automaticaly direct to termux x11 native
+[root@localhost ~]$ firefox &
+
+# or verify your gpu acceleration inside proot shell
+[satrio@localhost ~]$ glxinfo -B
+[satrio@localhost ~]$ glmark2
+```
 
 > **Note:** Make sure `mesa` (or `libgl1-mesa-dri`) is installed inside your PRoot distro so client apps can utilize `virpipe` / `zink` hardware acceleration.
 
